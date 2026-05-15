@@ -1,0 +1,86 @@
+name: Contracts CI
+
+on:
+  push:
+    branches:
+      - contracts
+    paths:
+      - 'contracts/**'
+      - 'tests/**'
+      - 'Clarinet.toml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'contracts/**'
+      - 'tests/**'
+      - 'Clarinet.toml'
+
+jobs:
+  lint-and-test:
+    name: Lint & Test Clarity Contracts
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Clarinet
+        run: |
+          curl -L https://github.com/hirosystems/clarinet/releases/download/v2.4.0/clarinet-linux-x64-glibc.tar.gz -o clarinet.tar.gz
+          tar -xzf clarinet.tar.gz
+          sudo mv clarinet /usr/local/bin/clarinet
+          clarinet --version
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install test deps
+        working-directory: tests
+        run: npm install
+
+      - name: Check Clarinet syntax
+        run: clarinet check
+
+      - name: Run contract tests
+        working-directory: tests
+        run: npm test
+
+  create-pr:
+    name: Create PR to main
+    needs: lint-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/contracts'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          base: main
+          branch: contracts
+          title: "feat(contracts): update Clarity smart contracts"
+          body: |
+            ## Summary
+            - Updated Clarity smart contracts (flight-oracle, insured-flights-agency, lucky-spin, battle-ship, redstone-price-feed)
+            - All Clarinet checks passed
+            - All contract tests passed
+
+            ## Test plan
+            - [x] Clarinet syntax check passed
+            - [x] Unit tests passed
+            - [ ] Manual review of contract logic
+
+            🤖 Generated with [Claude Code](https://claude.com/claude-code)
+          labels: contracts,automated
+          delete-branch: false
