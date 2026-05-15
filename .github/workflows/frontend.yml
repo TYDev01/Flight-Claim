@@ -1,0 +1,91 @@
+name: Frontend CI
+
+on:
+  push:
+    branches:
+      - frontend
+    paths:
+      - 'frontend/**'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'frontend/**'
+
+jobs:
+  build:
+    name: Build Frontend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm install
+
+      - name: TypeScript check
+        working-directory: frontend
+        run: npx tsc --noEmit
+
+      - name: Build
+        working-directory: frontend
+        env:
+          VITE_STACKS_NETWORK: testnet
+          VITE_CONTRACT_ADDRESS: STDBEG5X8XD50SPM1JJH0E5CTXGDV5NJTJTTH7YB
+          VITE_REDSTONE_RELAY_URL: http://localhost:3001
+        run: npm run build
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          retention-days: 7
+
+  create-pr:
+    name: Create PR to main
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/frontend'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          base: main
+          branch: frontend
+          title: "feat(frontend): update React + Stacks frontend"
+          body: |
+            ## Summary
+            - Updated React frontend with Stacks wallet integration
+            - Replaced ethers.js with @stacks/connect and @stacks/transactions
+            - Implemented commit-reveal for Lucky Spin and BattleShip
+            - TypeScript build passes
+
+            ## Test plan
+            - [x] TypeScript compilation passed
+            - [x] Production build succeeded
+            - [ ] Manual wallet connection test with Leather wallet
+            - [ ] Manual insurance flow end-to-end test
+
+            🤖 Generated with [Claude Code](https://claude.com/claude-code)
+          labels: frontend,automated
+          delete-branch: false
