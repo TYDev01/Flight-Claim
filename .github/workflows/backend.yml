@@ -1,0 +1,73 @@
+name: Backend CI
+
+on:
+  push:
+    branches:
+      - backend
+    paths:
+      - 'backend/**'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'backend/**'
+
+jobs:
+  build-and-lint:
+    name: Build & Lint Oracle Service
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: backend
+        run: npm install
+
+      - name: TypeScript build check
+        working-directory: backend
+        run: npx tsc --noEmit
+
+  create-pr:
+    name: Create PR to main
+    needs: build-and-lint
+    if: github.event_name == 'push' && github.ref == 'refs/heads/backend'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          base: main
+          branch: backend
+          title: "feat(backend): update oracle service"
+          body: |
+            ## Summary
+            - Updated oracle node service (oracle-node.ts, redstone-relay.ts)
+            - TypeScript build passes
+
+            ## Test plan
+            - [x] TypeScript compilation check passed
+            - [ ] Oracle node integration test with AviationStack API
+            - [ ] RedStone relay endpoint verification
+
+            🤖 Generated with [Claude Code](https://claude.com/claude-code)
+          labels: backend,automated
+          delete-branch: false

@@ -1,0 +1,17 @@
+{
+  "name": "flightclaim-deploy",
+  "version": "1.0.0",
+  "scripts": {
+    "deploy": "ts-node deploy.ts"
+  },
+  "dependencies": {
+    "@stacks/network": "^6.13.0",
+    "@stacks/transactions": "^6.13.0",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.7",
+    "typescript": "^5.7.3",
+    "ts-node": "^10.9.2"
+  }
+}

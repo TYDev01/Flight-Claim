@@ -1,0 +1,30 @@
+{
+  "name": "flightclaim-oracle",
+  "version": "1.0.0",
+  "description": "Oracle service for FlightClaim Stacks dApp",
+  "main": "dist/oracle-node.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/oracle-node.js",
+    "start:relay": "node dist/redstone-relay.js",
+    "dev": "ts-node oracle-node.ts",
+    "dev:relay": "ts-node redstone-relay.ts",
+    "lint": "eslint src --ext .ts"
+  },
+  "dependencies": {
+    "@stacks/network": "^6.13.0",
+    "@stacks/transactions": "^6.13.0",
+    "@redstone-finance/sdk": "^0.6.0",
+    "axios": "^1.7.9",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/cors": "^2.8.17",
+    "@types/node": "^22.10.7",
+    "typescript": "^5.7.3",
+    "ts-node": "^10.9.2"
+  }
+}
