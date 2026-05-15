@@ -1,0 +1,24 @@
+[project]
+name = "flightclaim"
+description = "Flight delay insurance dApp on Stacks blockchain"
+authors = ["TYDev01"]
+telemetry = false
+
+[contracts.redstone-price-feed]
+path = "contracts/redstone-price-feed.clar"
+
+[contracts.flight-oracle]
+path = "contracts/flight-oracle.clar"
+
+[contracts.insured-flights-agency]
+path = "contracts/insured-flights-agency.clar"
+
+[contracts.lucky-spin]
+path = "contracts/lucky-spin.clar"
+
+[contracts.battle-ship]
+path = "contracts/battle-ship.clar"
+
+[repl]
+costs_version = 2
+parser_version = 2
